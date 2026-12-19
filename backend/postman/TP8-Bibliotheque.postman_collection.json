@@ -344,7 +344,7 @@
     }
   ],
   "variable": [
-    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "base_url", "value": "http://tp8-bibliotheque-api.test" },
     { "key": "livre_id", "value": "" }
   ]
 }
