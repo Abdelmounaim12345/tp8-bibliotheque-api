@@ -4,7 +4,9 @@
 **Étudiant :** Abdelmounaim Skalli ([@Abdelmounaim12345](https://github.com/Abdelmounaim12345))  
 **Enseignant :** Pr. Nefdaoui Aymane
 
-Ce dépôt contient le projet de synthèse du TP8 : une API REST développée avec **Laravel** (dossier `backend/`) et une interface Web développée avec **HTML, Bootstrap et JavaScript** (dossier `frontend/`). Les deux parties sont séparées et communiquent uniquement par HTTP/JSON via `fetch()`.
+Ce dépôt contient le projet de synthèse du TP8 : une API REST développée avec **Laravel** (dossier `backend/`, servie par **Laravel Herd**) et une interface Web développée avec **HTML, Bootstrap et JavaScript** (dossier `frontend/`). Les deux parties sont séparées et communiquent uniquement par HTTP/JSON via `fetch()`.
+
+> **Répartition des rôles :** le **backend Laravel** tourne sous **Laravel Herd** à l'adresse `http://tp8-bibliotheque-api.test` (aucun `php artisan serve`) ; **XAMPP** ne fournit que le serveur MariaDB ; le **frontend** reste servi séparément sur `http://127.0.0.1:5500`.
 
 ---
 
@@ -50,7 +52,8 @@ Le fichier `backend/.env` et le dossier `backend/vendor/` ne sont **pas** versio
 
 ## 3. Prérequis
 
-- PHP **8.3 ou plus** (testé avec PHP 8.5) avec les extensions `pdo_mysql`, `mbstring`, `openssl`
+- [Laravel Herd](https://herd.laravel.com/) (testé avec Herd 2.2.0 et PHP 8.5.13) : sert le backend Laravel
+- PHP **8.3 ou plus** avec les extensions `pdo_mysql`, `mbstring`, `openssl` (fourni par Herd, ou PHP en ligne de commande)
 - [Composer](https://getcomposer.org/)
 - MariaDB / MySQL (par exemple via XAMPP)
 - Un navigateur récent
@@ -93,14 +96,26 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Puis créer les tables et démarrer le serveur :
+Puis créer les tables :
 
 ```bash
 php artisan migrate
-php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-L'API est alors accessible sur `http://127.0.0.1:8000/api/livres`.
+Enfin, déclarer le backend dans **Laravel Herd** et le démarrer :
+
+```bash
+cd backend
+herd link tp8-bibliotheque-api
+```
+
+Herd crée le site `http://tp8-bibliotheque-api.test` pointant vers `backend/public`, démarre Nginx et PHP, et renseigne `APP_URL` dans `backend/.env`. Vérifier avec `herd links`, puis tester :
+
+```bash
+curl.exe http://tp8-bibliotheque-api.test/api/livres -H "Accept: application/json"
+```
+
+L'API est alors accessible sur `http://tp8-bibliotheque-api.test/api/livres`. Le backend est servi **uniquement par Laravel Herd** (ne pas lancer `php artisan serve`). MariaDB reste fourni par XAMPP.
 
 ### 4.2 Frontend (interface Web)
 
@@ -115,6 +130,8 @@ Ouvrir ensuite le navigateur à l'adresse : **http://127.0.0.1:5500**
 
 > Le frontend doit impérativement être servi sur `http://127.0.0.1:5500` pour correspondre à l'origine autorisée dans `backend/config/cors.php`.  
 > Avec VS Code Live Server, vérifier que l'adresse affichée est bien `http://127.0.0.1:5500`.
+>
+> Le frontend et le backend ont donc deux origines différentes (`http://127.0.0.1:5500` pour le frontend, `http://tp8-bibliotheque-api.test` pour le backend servi par Herd) : c'est la configuration CORS ci-dessous qui autorise les appels `fetch()`. La variable `API_URL` de `frontend/js/app.js` pointe vers `http://tp8-bibliotheque-api.test/api/livres`.
 
 ### 4.3 Configuration CORS
 
@@ -190,7 +207,7 @@ En **PUT**, les quatre champs sont obligatoires. En **PATCH**, les champs absent
 ### Exemple avec cURL
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/livres \
+curl -X POST http://tp8-bibliotheque-api.test/api/livres \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{"titre":"Clean Code","auteur":"Robert C. Martin","prix":199.90,"quantite":8}'
@@ -207,14 +224,14 @@ cd backend
 php artisan test
 ```
 
-La suite `tests/Feature/LivreApiTest.php` couvre la consultation, la création, les validations, la modification complète/partielle et la suppression (10 tests).
+La suite `tests/Feature/LivreApiTest.php` couvre la consultation, la création, les validations, la modification complète/partielle et la suppression (12 tests, 40 assertions ; exécutés aussi avec `herd php artisan test`).
 
 ### Collection Postman
 
 Le fichier `backend/postman/TP8-Bibliotheque.postman_collection.json` contient les 7 scénarios de l'exercice 5 et 3 cas d'erreur complémentaires (13 requêtes avec assertions automatiques).
 
 1. Importer le fichier dans Postman (**Import → Files**).
-2. Vérifier la variable de collection `base_url = http://127.0.0.1:8000`.
+2. Vérifier la variable de collection `base_url = http://tp8-bibliotheque-api.test` (serveur Herd).
 3. Lancer les requêtes dans l'ordre, ou utiliser le Collection Runner.
 
 La variable `livre_id` est automatiquement renseignée par le script de test de la requête « 2. Ajouter un livre valide ».
@@ -253,5 +270,6 @@ Le travail a été réalisé sur une branche `dev` à partir de `main`, avec une
 | `feature/02-api-crud` | Validation, DTO, service, ressource, contrôleur, routes, tests et collection Postman | #2 |
 | `feature/03-frontend-integration` | Interface Web Bootstrap/JS et configuration CORS | #3 |
 | `feature/04-documentation` | Documentation et consignes de lancement | #4 |
+| `feature/05-herd-backend` | Backend servi par Laravel Herd (`http://tp8-bibliotheque-api.test`), mise à jour du frontend, de la collection Postman et du README | #6 |
 
-Une fois toutes les fonctionnalités intégrées et testées sur `dev`, une Pull Request finale `dev → main` a été ouverte puis fusionnée : la version finale est disponible sur la branche `main`.
+Une fois toutes les fonctionnalités intégrées et testées sur `dev`, une Pull Request finale `dev → main` (#5, puis #7 après la bascule vers Herd) a été ouverte puis fusionnée : la version finale est disponible sur la branche `main`.
