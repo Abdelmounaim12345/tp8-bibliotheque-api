@@ -3,7 +3,8 @@
 // Communication avec l'API REST Laravel via fetch()
 // ============================================================
 
-const API_URL = 'http://127.0.0.1:8000/api/livres';
+// Backend servi par Laravel Herd ( http://tp8-bibliotheque-api.test )
+const API_URL = 'http://tp8-bibliotheque-api.test/api/livres';
 
 const HEADERS_JSON = {
   'Accept': 'application/json',
@@ -97,7 +98,7 @@ async function chargerLivres() {
     afficherLivres();
     compteurLivres.textContent = 'Catalogue indisponible';
     afficherAlerte(
-      "Impossible de charger le catalogue. Vérifiez que l'API Laravel est démarrée sur http://127.0.0.1:8000.",
+      "Impossible de charger le catalogue. Vérifiez que l'API Laravel est démarrée dans Laravel Herd sur http://tp8-bibliotheque-api.test.",
       'danger'
     );
   }
