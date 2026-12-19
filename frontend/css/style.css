@@ -1,0 +1,74 @@
+/* Styles personnalisés de l'interface Bibliothèque */
+
+body {
+  background-color: #f4f6fb;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.navbar-brand {
+  letter-spacing: 0.3px;
+}
+
+.card {
+  border: none;
+  border-radius: 0.75rem;
+}
+
+.table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  vertical-align: middle;
+}
+
+.titre-livre {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.badge-quantite {
+  font-size: 0.85rem;
+  min-width: 42px;
+  display: inline-block;
+}
+
+.badge-stock-vide {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-stock-faible {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-stock-ok {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.btn-action {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+.etat-vide {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: #64748b;
+}
+
+#zoneAlerte .alert {
+  border-radius: 0.6rem;
+}
+
+@media (max-width: 576px) {
+  .table {
+    font-size: 0.9rem;
+  }
+}
